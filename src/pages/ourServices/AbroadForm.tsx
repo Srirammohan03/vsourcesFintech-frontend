@@ -1,3 +1,4 @@
+// vsourcesFintech-frontend\src\pages\ourServices\AbroadForm.tsx
 "use client";
 
 import React, { useState } from "react";
@@ -10,9 +11,10 @@ import {
   BookOpen,
   Banknote,
 } from "lucide-react";
-import axios from "axios";
+import { isAxiosError } from "axios";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { contentApi } from "@/services/contentApi";
 
 // shadcn/ui Select
 import {
@@ -22,6 +24,16 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+
+type AbroadFormPayload = {
+  name: string;
+  email: string;
+  number: string;
+  country: string;
+  admission_status: string;
+  loanType: string;
+  loanAmount: number;
+};
 
 const AbroadForm = () => {
   const [formData, setFormData] = useState({
@@ -37,44 +49,28 @@ const AbroadForm = () => {
 
   // ✅ Submit mutation
   const mutation = useMutation({
-    mutationFn: async (payload: any) => {
-      const { data } = await axios.post(
-        `${import.meta.env.VITE_CMS_GLOBALURL}/api/abroad-forms`,
-        {
-          data: payload,
-        },
-      );
-await axios.post(
-  "/api/abroad-form/create",
-  {
-    name: payload.name,
-    email: payload.email,
-    mobile: payload.number,
-    country: payload.country,
-    admissionStatus: payload.admission_status,
-    loanType: payload.loanType,
-    loanAmount: payload.loanAmount,
-  }
-);
+    mutationFn: async (payload: AbroadFormPayload) => {
+      const { data } = await contentApi.post("/abroad-form/create", {
+        name: payload.name,
+        email: payload.email,
+        mobile: payload.number,
+        country: payload.country,
+        admissionStatus: payload.admission_status,
+        loanType: payload.loanType,
+        loanAmount: payload.loanAmount,
+      });
 
       await fetch(
-        // "https://script.google.com/macros/s/AKfycbweggreBuHA2oxa8Fd7-yLmoB3-2_PhwgE-shKjNJHRIy2e6qShL46UcJ6hVlhQ94Oy/exec",
-
-        "https://script.google.com/macros/s/AKfycbyCVtxlzPaUf8W5O7UlWJlqbCl1E5FO-A8aeGkKgtFheOkoWJIAY_itEFG1rOsZFf7-/exec",
+        "https://script.google.com/macros/s/AKfycbzQtF-Rxhfs7b6XhX14TFrOvjDLf0K6Em_0Je3Zkjm1TDyOsTnySvl0_p1gERCKIcLW/exec",
         {
           method: "POST",
           mode: "no-cors",
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "text/plain;charset=utf-8",
           },
           body: JSON.stringify({
-            name: payload.name,
-            email: payload.email,
-            number: payload.number,
-            country: payload.country,
-            admission_status: payload.admission_status,
-            loanType: payload.loanType,
-            loanAmount: payload.loanAmount,
+            ...data,
+            formType: "abroad",
           }),
         },
       );
@@ -86,10 +82,18 @@ await axios.post(
       toast.success("Form submitted successfully!");
     },
 
-    onError: (err: any) => {
-      console.error(err?.response?.data);
+    onError: (error: unknown) => {
+      const response = isAxiosError<{
+        error?: { message?: string };
+        message?: string;
+      }>(error)
+        ? error.response?.data
+        : undefined;
+      console.error(response || error);
       toast.error(
-        err?.response?.data?.error?.message || "Something went wrong!",
+        response?.error?.message ||
+          response?.message ||
+          "Something went wrong!",
       );
     },
   });

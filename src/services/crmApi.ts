@@ -1,7 +1,8 @@
 import axios from "axios";
+import { crmApiBaseUrl } from "./contentApi";
 
 const crmApi = axios.create({
-  baseURL: import.meta.env.VITE_CRM_API,
+  baseURL: crmApiBaseUrl,
 });
 
 crmApi.interceptors.request.use((config) => {

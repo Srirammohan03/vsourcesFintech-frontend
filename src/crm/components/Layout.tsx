@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Menu,
@@ -7,9 +7,11 @@ import {
   Globe,
   Users,
   LogOut,
+  Images,
+  UserRound,
 } from "lucide-react";
 
-export default function Layout({ children }: any) {
+export default function Layout({ children }: { children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
@@ -18,6 +20,16 @@ export default function Layout({ children }: any) {
       name: "Dashboard",
       path: "/crm/dashboard",
       icon: LayoutDashboard,
+    },
+    {
+      name: "Gallery",
+      path: "/crm/gallery",
+      icon: Images,
+    },
+    {
+      name: "Management Team",
+      path: "/crm/management-team",
+      icon: UserRound,
     },
     {
       name: "Delayed Popup Leads",
