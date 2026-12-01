@@ -1,8 +1,9 @@
+// vsourcesFintech-frontend\src\components\DelayedPopup.tsx
 import React, { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useAnimation } from "framer-motion";
-import axios from "axios";
 import { toast } from "sonner";
+import { contentApi } from "@/services/contentApi";
 
 interface DelayedPopupProps {
   onMinimize: () => void;
@@ -86,40 +87,28 @@ const DelayedPopup: React.FC<DelayedPopupProps> = ({ onMinimize }) => {
     }
 
     setLoading(true);
-    const payload = {
-      data: {
-        studentName: name,
-        number: phoneNumber,
-        service_required: selectedOption,
-      },
-    };
-    // https://script.google.com/macros/s/AKfycbweggreBuHA2oxa8Fd7-yLmoB3-2_PhwgE-shKjNJHRIy2e6qShL46UcJ6hVlhQ94Oy/exec
     try {
-      const { status } = await axios.post(
-        `https://backend.vsourceoverseas.com/api/fintech-enquires`,
-        payload,
-      );
-      await axios.post("/api/delayed-popup/create", {
+      const { status, data } = await contentApi.post("/delayed-popup/create", {
         studentName: name,
         mobile: phoneNumber,
         serviceRequired: selectedOption,
       });
+
       await fetch(
-        "https://script.google.com/macros/s/AKfycbyCVtxlzPaUf8W5O7UlWJlqbCl1E5FO-A8aeGkKgtFheOkoWJIAY_itEFG1rOsZFf7-/exec",
-        // "https://script.google.com/macros/s/AKfycbweggreBuHA2oxa8Fd7-yLmoB3-2_PhwgE-shKjNJHRIy2e6qShL46UcJ6hVlhQ94Oy/exec",
+        "https://script.google.com/macros/s/AKfycbzQtF-Rxhfs7b6XhX14TFrOvjDLf0K6Em_0Je3Zkjm1TDyOsTnySvl0_p1gERCKIcLW/exec",
         {
           method: "POST",
           mode: "no-cors",
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "text/plain;charset=utf-8",
           },
           body: JSON.stringify({
-            studentName: name,
-            number: phoneNumber,
-            service_required: selectedOption,
+            ...data,
+            formType: "popup",
           }),
         },
       );
+
       if (status === 200 || status === 201) {
         toast.success("Submitted successfully!");
         void animateToIconAndClose();

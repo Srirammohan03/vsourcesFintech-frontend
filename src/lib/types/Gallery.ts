@@ -12,6 +12,72 @@ export interface Students {
   students_images: StudentImage[];
 }
 
+export interface ManagedGalleryImage {
+  id: number;
+  title: string;
+  description: string;
+  image: string;
+  groupId: number;
+  displayOrder: number;
+  isPublished: boolean;
+  isVisible: boolean;
+}
+
+export interface GalleryCategory {
+  id: number;
+  name: string;
+  displayOrder: number;
+  isPublished?: boolean;
+  isSystem?: boolean;
+  _count?: { groups: number };
+}
+
+export interface GalleryGroup {
+  id: number;
+  name: string;
+  categoryId: number;
+  category: Pick<GalleryCategory, "id" | "name">;
+  overlayTitle: string;
+  overlaySubtitle: string;
+  isVisible: boolean;
+  isPublished: boolean;
+  displayOrder: number;
+  images: ManagedGalleryImage[];
+}
+
+export interface PublicGalleryResponse {
+  categories: Pick<GalleryCategory, "id" | "name" | "displayOrder" | "isPublished">[];
+  groups: GalleryGroup[];
+  locations: OfficeLocation[];
+}
+
+export interface OfficeImage {
+  id: number;
+  title: string;
+  description: string;
+  image: string;
+  categoryId: number;
+  displayOrder: number;
+  isPublished: boolean;
+}
+
+export interface OfficeImageCategory {
+  id: number;
+  name: string;
+  locationId: number;
+  displayOrder: number;
+  isPublished: boolean;
+  images: OfficeImage[];
+}
+
+export interface OfficeLocation {
+  id: number;
+  name: string;
+  displayOrder: number;
+  isPublished: boolean;
+  categories: OfficeImageCategory[];
+}
+
 export interface Blocks {
   id: number;
   __component: string;

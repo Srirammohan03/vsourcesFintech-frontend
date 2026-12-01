@@ -19,6 +19,8 @@ import ProtectedRoute from "./crm/components/ProtectedRoute";
 import Dashboard from "./crm/pages/Dashboard";
 import DelayedPopupLeads from "./crm/pages/DelayedPopupLeads";
 import AbroadFormLeads from "./crm/pages/AbroadFormLeads";
+import GalleryManagement from "./crm/pages/GalleryManagement";
+import ManagementTeam from "./crm/pages/ManagementTeam";
 import { Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import LazyRender from "./utils/LazyRender";
@@ -378,6 +380,22 @@ const AppContent = () => {
                 element={
                   <ProtectedRoute>
                     <AbroadFormLeads />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/crm/gallery"
+                element={
+                  <ProtectedRoute>
+                    <GalleryManagement />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/crm/management-team"
+                element={
+                  <ProtectedRoute>
+                    <ManagementTeam />
                   </ProtectedRoute>
                 }
               />

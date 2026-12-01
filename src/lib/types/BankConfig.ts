@@ -42,10 +42,16 @@ export interface BankLayoutProps {
 }
 
 export const fetchBanks = async (): Promise<BankLayoutProps[]> => {
+  const bankConfigApiUrl = import.meta.env.VITE_BANK_CONFIG_API_URL?.replace(
+    /\/+$/,
+    "",
+  );
+  if (!bankConfigApiUrl) {
+    throw new Error("VITE_BANK_CONFIG_API_URL is not configured");
+  }
+
   const { data } = await axios.get(
-    `${
-      import.meta.env.VITE_CMS_GLOBALURL
-    }/api/our-patners?populate[background_image][fields][0]=url&populate[bankImage][fields][0]=url&populate[trustedBy]=true&populate[documents]=true&populate[eligibility]=true`
+    `${bankConfigApiUrl}/our-patners?populate[background_image][fields][0]=url&populate[bankImage][fields][0]=url&populate[trustedBy]=true&populate[documents]=true&populate[eligibility]=true`,
   );
   return data.data;
 };
